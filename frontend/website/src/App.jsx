@@ -1677,29 +1677,42 @@ function App() {
           </p>
         </div>
 
-        <div className="contact-form">
+        <form
+          className="contact-form"
+          action="https://formspree.io/f/xvkrqzlo"
+          method="POST"
+        >
           <input
             type="text"
+            name="name"
             placeholder="Your Name"
+            required
           />
 
           <input
             type="email"
+            name="email"
             placeholder="Your Email"
+            required
           />
 
           <textarea
+            name="message"
             placeholder="Write your message..."
             rows="5"
+            required
           ></textarea>
 
-          <button
-            className="view-btn"
-            onClick={() => alert("Contact form demo!")}
-          >
+          <input
+            type="hidden"
+            name="_subject"
+            value="New StayFinder India Support Message"
+          />
+
+          <button className="view-btn" type="submit">
             Send Message
           </button>
-        </div>
+        </form>
       </section>
 
       {/* Footer */}
@@ -1707,6 +1720,17 @@ function App() {
         <h2>StayFinder India.</h2>
         <p>Find your stay. Feel at home.</p>
         <p>© 2026 StayFinder India. All rights reserved.</p>
+
+        <p>
+          Created by <strong>Amit Kumar Patel</strong>
+        </p>
+
+        <p>
+          Support:{" "}
+          <a href="mailto:support.stayfinderindia@gmail.com">
+            support.stayfinderindia@gmail.com
+          </a>
+        </p>
       </footer>
 
     </div>
