@@ -80,6 +80,7 @@ function App() {
 
   const [type, setType] = useState("All");
   const [sortOrder, setSortOrder] = useState("default");
+  const [availabilityFilter, setAvailabilityFilter] = useState("all");
   const [favorites, setFavorites] = useState([]);
   const [showFavorites, setShowFavorites] = useState(false);
   const [selectedReviewHostel, setSelectedReviewHostel] = useState(null);
@@ -222,7 +223,9 @@ function App() {
         hostel.city.toLowerCase().includes(city.toLowerCase()) &&
         hostel.name.toLowerCase().includes(search.toLowerCase()) &&
         (type === "All" || hostel.type === type) &&
-        Number(hostel.price) <= maxPrice
+        Number(hostel.price) <= maxPrice &&
+        (availabilityFilter === "all" ||
+          hostel.availability === availabilityFilter)
       );
     })
     .sort((a, b) => {
@@ -1556,6 +1559,15 @@ function App() {
             <option value="default">Recommended</option>
             <option value="low-high">Price: Low to High</option>
             <option value="high-low">Price: High to Low</option>
+          </select>
+          <label>Availability:</label>
+          <select
+            value={availabilityFilter}
+            onChange={(e) => setAvailabilityFilter(e.target.value)}
+          >
+            <option value="all">All Hostels</option>
+            <option value="Available">Available Only</option>
+            <option value="Full">Full Only</option>
           </select>
         </div>
 
