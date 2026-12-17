@@ -318,7 +318,10 @@ function App() {
           <div className="hostel-modal">
             <button
               className="modal-close"
-              onClick={() => setShowLogin(false)}
+              onClick={() => {
+                setShowLogin(false);
+                setShowSignup(true);
+              }}
             >
               ×
             </button>
@@ -391,7 +394,10 @@ function App() {
           <div className="hostel-modal">
             <button
               className="modal-close"
-              onClick={() => setShowSignup(false)}
+              onClick={() => {
+                setShowSignup(false);
+                setShowLogin(true);
+              }}
             >
               ×
             </button>
