@@ -1,5 +1,14 @@
 
 import { useEffect, useState } from "react";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+  onAuthStateChanged,
+  signOut
+} from "firebase/auth";
+
+import { auth } from "./firebase";
 import "./App.css";
 
 const hostels = [
@@ -134,13 +143,23 @@ function App() {
   const [studentName, setStudentName] = useState("");
   const [checkInDate, setCheckInDate] = useState("");
   const [roomType, setRoomType] = useState("");
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLogin, setShowLogin] = useState(true);
   const [showSignup, setShowSignup] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [signupName, setSignupName] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setAuthLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
   const [showProfile, setShowProfile] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("stayfinderTheme") === "dark";
@@ -286,9 +305,15 @@ function App() {
   };
   
 
+  if (authLoading) {
+    return <h2>Loading StayFinder India...</h2>;
+  }
+
   return (
     <>
-      {showLogin && (
+      {!currentUser ? (
+        <>
+          {showLogin && (
         <div className="modal-overlay">
           <div className="hostel-modal">
             <button
@@ -320,13 +345,27 @@ function App() {
 
               <button
                 className="view-btn"
-                onClick={() => {
+                onClick={async () => {
                   if (!loginEmail || !loginPassword) {
                     alert("Please enter email and password!");
                     return;
                   }
 
-                  alert("Login details entered! Backend is not connected yet.");
+                  try {
+                    await signInWithEmailAndPassword(
+                      auth,
+                      loginEmail,
+                      loginPassword
+                    );
+
+                    alert("Login successful!");
+
+                    setShowLogin(false);
+                    setLoginEmail("");
+                    setLoginPassword("");
+                  } catch (error) {
+                    alert("Login failed. Please check your email and password.");
+                  }
                 }}
               >
                 Login
@@ -387,7 +426,7 @@ function App() {
 
               <button
                 className="view-btn"
-                onClick={() => {
+                onClick={async () => {
                   if (!signupName || !signupEmail || !signupPassword) {
                     alert("Please fill all fields!");
                     return;
@@ -398,7 +437,26 @@ function App() {
                     return;
                   }
 
-                  alert("Sign Up details entered! Backend is not connected yet.");
+                  try {
+                    const userCredential = await createUserWithEmailAndPassword(
+                      auth,
+                      signupEmail,
+                      signupPassword
+                    );
+
+                    await updateProfile(userCredential.user, {
+                      displayName: signupName
+                    });
+
+                    alert("Account created successfully!");
+
+                    setShowSignup(false);
+                    setSignupName("");
+                    setSignupEmail("");
+                    setSignupPassword("");
+                  } catch (error) {
+                    alert(error.message);
+                  }
                 }}
               >
                 Create Account
@@ -419,6 +477,9 @@ function App() {
           </div>
         </div>
       )}
+        </>
+      ) : (
+        <>
       {showProfile && (
         <div className="modal-overlay">
           <div className="hostel-modal">
@@ -1404,6 +1465,22 @@ function App() {
           </button>
 
           <button
+            className="my-bookings-btn"
+            onClick={async () => {
+              try {
+                await signOut(auth);
+                setShowLogin(true);
+                setShowSignup(false);
+                setMenuOpen(false);
+              } catch (error) {
+                alert("Logout failed. Please try again.");
+              }
+            }}
+          >
+            Logout
+          </button>
+
+          <button
             className="login-btn"
             onClick={() => {
               setShowLogin(true);
@@ -1734,6 +1811,8 @@ function App() {
       </footer>
 
     </div>
+      </>
+    )}
     </>
   );
 }
