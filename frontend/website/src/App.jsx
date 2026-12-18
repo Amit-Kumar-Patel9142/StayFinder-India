@@ -1473,43 +1473,39 @@ function App() {
             My Profile
           </button>
 
-          <button
-            className="my-bookings-btn"
-            onClick={async () => {
-              try {
+          {currentUser ? (
+            <button
+              className="my-bookings-btn"
+              onClick={async () => {
                 await signOut(auth);
-                setShowLogin(true);
-                setShowSignup(false);
                 setMenuOpen(false);
-              } catch (error) {
-                alert("Logout failed. Please try again.");
-              }
-            }}
-          >
-            Logout
-          </button>
+              }}
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <button
+                className="login-btn"
+                onClick={() => {
+                  setShowLogin(true);
+                  setMenuOpen(false);
+                }}
+              >
+                Login
+              </button>
 
-          <button
-            className="login-btn"
-            onClick={() => {
-              setShowLogin(true);
-              setShowSignup(false);
-              setMenuOpen(false);
-            }}
-          >
-            Login
-          </button>
-
-          <button
-            className="signup-btn"
-            onClick={() => {
-              setShowSignup(true);
-              setShowLogin(false);
-              setMenuOpen(false);
-            }}
-          >
-            Sign Up
-          </button>
+              <button
+                className="signup-btn"
+                onClick={() => {
+                  setShowSignup(true);
+                  setMenuOpen(false);
+                }}
+              >
+                Sign Up
+              </button>
+            </>
+          )}
         </div>
       </nav>
 
