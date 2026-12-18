@@ -143,7 +143,7 @@ function App() {
   const [studentName, setStudentName] = useState("");
   const [checkInDate, setCheckInDate] = useState("");
   const [roomType, setRoomType] = useState("");
-  const [showLogin, setShowLogin] = useState(true);
+  const [showLogin, setShowLogin] = useState(false);
   const [showSignup, setShowSignup] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -311,8 +311,6 @@ function App() {
 
   return (
     <>
-      {!currentUser ? (
-        <>
           {showLogin && (
         <div className="modal-overlay">
           <div className="hostel-modal">
@@ -364,6 +362,7 @@ function App() {
                     alert("Login successful!");
 
                     setShowLogin(false);
+                    setShowBooking(true);
                     setLoginEmail("");
                     setLoginPassword("");
                   } catch (error) {
@@ -457,6 +456,7 @@ function App() {
                     alert("Account created successfully!");
 
                     setShowSignup(false);
+                    setShowBooking(true);
                     setSignupName("");
                     setSignupEmail("");
                     setSignupPassword("");
@@ -483,9 +483,6 @@ function App() {
           </div>
         </div>
       )}
-        </>
-      ) : (
-        <>
       {showProfile && (
         <div className="modal-overlay">
           <div className="hostel-modal">
@@ -556,7 +553,7 @@ function App() {
         </div>
       )}
     <div className={darkMode ? "app dark-mode" : "app"}>
-      {selectedHostel && (
+      {selectedHostel && !showLogin && !showSignup && !showBooking && (
         <div className="modal-overlay">
           <div className="hostel-modal">
             <button
@@ -665,7 +662,13 @@ function App() {
               ) : (
                 <button
                   className="view-btn"
-                  onClick={() => setShowBooking(true)}
+                  onClick={() => {
+                    if (currentUser) {
+                      setShowBooking(true);
+                    } else {
+                      setShowLogin(true);
+                    }
+                  }}
                 >
                   Book Now
                 </button>
@@ -1817,8 +1820,6 @@ function App() {
       </footer>
 
     </div>
-      </>
-    )}
     </>
   );
 }
